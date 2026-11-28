@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محاكي امتحان اللوجستيات وسلاسل الإمداد</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 20px; line-height: 1.7; }
+    .box { max-width: 780px; margin: 0 auto; background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 24px; }
+    h1 { margin: 0 0 8px; font-size: 22px; color: #38bdf8; }
+    .meta { color: #94a3b8; font-size: 13px; margin-bottom: 20px; }
+    .q-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+    .q-title { font-weight: bold; margin-bottom: 10px; }
+    label { display: block; padding: 8px 10px; margin: 6px 0; background: #1e293b; border-radius: 8px; cursor: pointer; }
+    button { background: #10b981; color: #052e16; font-weight: bold; border: none; padding: 12px 22px; border-radius: 10px; cursor: pointer; font-size: 15px; }
+    .result { margin-top: 18px; padding: 14px; border-radius: 10px; background: #064e3b; color: #ecfdf5; display: none; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>محاكي امتحان إدارة اللوجستيات وسلاسل الإمداد</h1>
+    <div class="meta">إصدار النسخة: <span id="ver"></span></div>
+    <form id="quizForm"></form>
+    <button type="button" onclick="gradeQuiz()">تسليم وعرض النتيجة</button>
+    <div id="resultBox" class="result"></div>
+  </div>
+
+  <script>
+    const APP_BUILD_VERSION = "2026.11.28.1";
+    document.getElementById("ver").textContent = APP_BUILD_VERSION;
+
+    const questions = [
+      {
+        q: "أي منفعة لوجستية ترتبط مباشرة بإتاحة السلع أو الخدمة في توقيت الحاجة؟",
+        options: ["المنفعة الزمانية", "المنفعة المكانية", "المنفعة الشكلية"],
+        ans: 0
+      },
+      {
+        q: "ماذا يترتب على التقتير المبالغ فيه في الشراء؟",
+        options: ["تجميد رأس المال فقط", "احتمال توقف الإنتاج وفقدان خصومات الكمية", "انخفاض تكلفة أوامر الشراء دائماً"],
+        ans: 1
+      },
+      {
+        q: "ما القاعدة الأساسية للتفاوض الفعال مع الموردين؟",
+        options: ["التمسك بالمواقف الجامدة", "التركيز على المصالح المشتركة وتحقيق منفعة متبادلة", "تجنب مناقشة شروط التوريد"],
+        ans: 1
+      }
+    ];
+
+    const form = document.getElementById("quizForm");
+    questions.forEach((item, idx) => {
+      const card = document.createElement("div");
+      card.className = "q-card";
+      card.innerHTML = `<div class="q-title">${idx + 1}. ${item.q}</div>` +
+        item.options.map((opt, oIdx) =>
+          `<label><input type="radio" name="q${idx}" value="${oIdx}"> ${opt}</label>`
+        ).join("");
+      form.appendChild(card);
+    });
+
+    function gradeQuiz() {
+      let score = 0;
+      questions.forEach((item, idx) => {
+        const chosen = document.querySelector(`input[name="q${idx}"]:checked`);
+        if (chosen && Number(chosen.value) === item.ans) score++;
+      });
+      const box = document.getElementById("resultBox");
+      box.style.display = "block";
+      box.textContent = `نتيجتك: ${score} من ${questions.length}`;
+    }
+  </script>
+</body>
+</html>
