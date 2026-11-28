@@ -5,639 +5,338 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>محاكي إدارة اللوجستيات وسلاسل الإمداد 26-27م</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      background: #0b1320;
-      color: #e5edf5;
-      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-      line-height: 1.6;
-    }
-    .app-shell {
-      max-width: 960px;
-      min-height: 100vh;
-      margin: 0 auto;
-      background: #101b2d;
-      display: flex;
-      flex-direction: column;
-    }
-    .portal-top-banner {
-      background: linear-gradient(135deg, #16a8e2 0%, #0d82b8 100%);
-      color: #fff;
-      padding: 14px 16px;
-      border-bottom: 3px solid #085c85;
-    }
-    .top-bar-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      direction: ltr;
-    }
-    .live-clock {
-      font-size: 13px;
-      font-weight: 700;
-      background: rgba(8, 42, 64, 0.35);
-      padding: 5px 10px;
-      border-radius: 6px;
-    }
-    .menu-toggle-btn {
-      background: rgba(8, 42, 64, 0.45);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 6px;
-      width: 40px;
-      height: 36px;
-      font-size: 20px;
-      cursor: pointer;
-    }
-    .portal-main-title {
-      text-align: center;
-      font-size: 20px;
-      font-weight: 800;
-      margin-top: 10px;
-    }
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 8, 16, 0.72);
-      z-index: 70;
-      display: none;
-    }
-    .drawer-backdrop.open { display: block; }
-    .side-drawer {
-      position: fixed;
-      top: 0;
-      right: -290px;
-      width: 280px;
-      max-width: 82vw;
-      height: 100vh;
-      background: #132136;
-      border-left: 2px solid #16a8e2;
-      z-index: 80;
-      padding: 16px;
-      transition: right 0.25s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .side-drawer.open { right: 0; }
-    .drawer-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #243854;
-    }
-    .drawer-title { font-size: 18px; font-weight: 800; color: #4cc9f0; }
-    .drawer-close-btn {
-      background: #1d324f;
-      color: #fff;
-      border: 1px solid #35547d;
-      border-radius: 6px;
-      width: 32px;
-      height: 32px;
-      cursor: pointer;
-    }
-    .drawer-nav-btn {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 8px;
-      background: #192b45;
-      color: #e5edf5;
-      border: 1px solid #2c476e;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .drawer-logout-btn {
-      margin-top: auto;
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 8px;
-      background: #7f2d4b;
-      color: #fff;
-      border: 1px solid #a84066;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .main-content {
-      flex: 1;
-      padding: 16px 12px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .ver-line {
-      font-size: 12px;
-      color: #7dd3fc;
-      margin-bottom: 8px;
-    }
-    .table-wrapper {
-      width: 100%;
-      overflow-x: auto;
-      border-radius: 10px;
-      border: 1px solid #233854;
-      background: #142238;
-    }
-    .exams-table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 340px;
-    }
-    .exams-table thead th {
-      background: #0b1422;
-      color: #7cc6fe;
-      font-size: 13px;
-      padding: 12px 8px;
-      border-bottom: 2px solid #243b5c;
-      text-align: center;
-    }
-    .exams-table tbody td {
-      padding: 14px 8px;
-      border-bottom: 1px solid #223652;
-      font-size: 13px;
-      text-align: center;
-      vertical-align: middle;
-    }
-    .exam-course-link {
-      background: none;
-      border: none;
-      color: #4cc9f0;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-    .date-cell {
-      font-size: 12px;
-      color: #b7c7dc;
-      direction: ltr;
-      white-space: nowrap;
-    }
-    .score-link-btn {
-      background: rgba(22, 168, 226, 0.16);
-      color: #4cc9f0;
-      border: 1px solid rgba(76, 201, 240, 0.45);
-      border-radius: 8px;
-      padding: 7px 8px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .btn-action-start {
-      background: linear-gradient(180deg, #19b36b 0%, #128a52 100%);
-      color: #fff;
-      border: 1px solid #2cd486;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      min-width: 74px;
-    }
-    .status-finished-label {
-      display: inline-block;
-      color: #9fb2c9;
-      background: #1c2d47;
-      border: 1px solid #30496e;
-      border-radius: 7px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .exam-top-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .q-progress {
-      font-size: 13px;
-      color: #93c5fd;
-      font-weight: 700;
-    }
-    .timer-box {
-      background: #182942;
-      border: 1px solid #32527d;
-      color: #ffd166;
-      border-radius: 8px;
-      padding: 7px 14px;
-      font-size: 17px;
-      font-weight: 800;
-      direction: ltr;
-    }
-    .question-card {
-      background: #142238;
-      border: 1px solid #263e5e;
-      border-radius: 12px;
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .question-text {
-      font-size: 16px;
-      font-weight: 700;
-      color: #f1f6fc;
-    }
-    .options-list { display: flex; flex-direction: column; gap: 10px; }
-    .option-card {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      background: #0e1929;
-      border: 1.5px solid #253b59;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-    .option-card.selected { border-color: #16a8e2; background: #152d4a; }
-    .option-card input { width: 18px; height: 18px; accent-color: #16a8e2; cursor: pointer; }
-    .option-label-text { font-size: 14px; font-weight: 600; color: #e6eff8; flex: 1; }
-    .confirm-status { font-size: 12px; color: #4ade80; min-height: 18px; font-weight: 700; }
-    .horizontal-nav-bar {
-      display: grid;
-      grid-template-columns: 1fr 1.25fr 1fr;
-      gap: 8px;
-      margin-top: 4px;
-    }
-    .nav-btn {
-      padding: 11px 8px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-    .btn-prev { background: #1d314d; color: #e2ecf7; border-color: #345480; }
-    .btn-prev:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-confirm { background: #16a34a; color: #fff; }
-    .btn-next { background: #16a8e2; color: #fff; }
-    .btn-next:disabled { opacity: 0.4; cursor: not-allowed; }
-    .finish-center-row {
-      display: grid;
-      grid-template-columns: 1fr 1.25fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .btn-finish-center {
-      grid-column: 2;
-      padding: 11px 10px;
-      border-radius: 9px;
-      background: #d94848;
-      color: #fff;
-      border: none;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .detail-panel {
-      background: #142238;
-      border: 1px solid #284266;
-      border-radius: 12px;
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .detail-panel-heading {
-      font-size: 18px;
-      font-weight: 800;
-      color: #4cc9f0;
-      text-align: center;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #243c5c;
-    }
-    .field-group { display: flex; flex-direction: column; gap: 4px; }
-    .field-label { font-size: 13px; color: #9cb5d4; font-weight: 700; }
-    .field-value-box {
-      background: #0c2236;
-      border: 1px solid #1d496e;
-      border-radius: 7px;
-      padding: 9px 12px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #e8f2fc;
-      direction: ltr;
-      text-align: left;
-    }
-    .panel-actions-row {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 10px;
-      flex-wrap: wrap;
-    }
-    .btn-cyan-action {
-      background: #16a8e2;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 20px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .review-box {
-      background: #0d1726;
-      border: 1px solid #223857;
-      border-radius: 8px;
-      padding: 12px;
-      margin-top: 8px;
-      font-size: 13px;
-    }
-    .portal-footer {
-      background: #0c1524;
-      border-top: 2px solid #203552;
-      padding: 14px 12px 18px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      margin-top: auto;
-    }
-    .user-strip { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-    .user-id-box {
-      background: #eef3f8;
-      color: #101b2d;
-      font-weight: 800;
-      font-size: 14px;
-      padding: 8px 16px;
-      border-radius: 7px;
-    }
-    .logout-btn {
-      background: #b55378;
-      color: #fff;
-      border: none;
-      border-radius: 7px;
-      padding: 8px 16px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .lang-strip {
-      display: flex;
-      background: #4ea8b8;
-      padding: 5px 12px;
-      border-radius: 8px;
-      gap: 6px;
-    }
-    .lang-btn {
-      border: none;
-      background: transparent;
-      color: #0b1c26;
-      font-weight: 800;
-      font-size: 13px;
-      padding: 5px 11px;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    .lang-btn.active { background: #f4b41a; color: #101b2d; }
-    .copyright-strip {
-      text-align: center;
-      font-size: 12px;
-      line-height: 1.7;
-      color: #f2b830;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; }
+    body { background: #0b1320; color: #e5edf5; min-height: 100vh; line-height: 1.6; }
+    .app-shell { max-width: 960px; margin: 0 auto; min-height: 100vh; background: #101b2d; display: flex; flex-direction: column; }
+    .portal-top-banner { background: #16a8e2; color: #fff; padding: 14px 16px; border-bottom: 3px solid #085c85; }
+    .top-bar-row { display: flex; justify-content: space-between; align-items: center; direction: ltr; }
+    .live-clock { background: rgba(8, 42, 64, 0.4); padding: 5px 10px; border-radius: 6px; font-size: 13px; font-weight: bold; }
+    .menu-toggle-btn { background: rgba(8, 42, 64, 0.45); color: #fff; border: 1px solid rgba(255,255,255,0.4); border-radius: 6px; width: 38px; height: 34px; font-size: 18px; cursor: pointer; }
+    .portal-main-title { text-align: center; font-size: 19px; font-weight: bold; margin-top: 10px; }
+    .main-content { flex: 1; padding: 16px 12px; }
+    .ver-line { font-size: 12px; color: #7dd3fc; margin-bottom: 10px; }
+    .exams-table { width: 100%; border-collapse: collapse; background: #142238; border: 1px solid #233854; font-size: 13px; }
+    .exams-table th { background: #0b1422; color: #7cc6fe; padding: 10px 6px; border-bottom: 2px solid #243b5c; text-align: center; }
+    .exams-table td { padding: 12px 6px; border-bottom: 1px solid #223652; text-align: center; vertical-align: middle; }
+    .btn { border: none; border-radius: 8px; padding: 9px 14px; font-size: 13px; font-weight: bold; cursor: pointer; color: #fff; }
+    .btn-run { background: #16a34a; }
+    .btn-info { background: #0284c7; margin-top: 6px; padding: 6px 10px; font-size: 12px; }
+    .btn-prev { background: #1e293b; border: 1px solid #475569; }
+    .btn-confirm { background: #16a34a; }
+    .btn-next { background: #0284c7; }
+    .btn-finish { background: #dc2626; min-width: 120px; }
+    .timer-box { background: #182942; border: 1px solid #32527d; color: #ffd166; padding: 7px 14px; border-radius: 8px; font-size: 16px; font-weight: bold; direction: ltr; display: inline-block; }
+    .question-card { background: #142238; border: 1px solid #263e5e; border-radius: 12px; padding: 16px; margin-top: 12px; }
+    .opt-item { display: flex; align-items: center; gap: 10px; background: #0e1929; border: 1px solid #253b59; border-radius: 8px; padding: 11px 12px; margin-top: 8px; cursor: pointer; }
+    .opt-item.selected { border-color: #16a8e2; background: #152d4a; }
+    .nav-row { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 8px; margin-top: 14px; }
+    .finish-row { text-align: center; margin-top: 10px; }
+    .panel { background: #142238; border: 1px solid #284266; border-radius: 12px; padding: 16px; }
+    .row-box { background: #0c2236; border: 1px solid #1d496e; border-radius: 7px; padding: 9px 12px; margin: 6px 0 12px; font-weight: bold; }
+    .portal-footer { background: #0c1524; border-top: 2px solid #203552; padding: 14px 12px; text-align: center; }
+    .user-badge { background: #eef3f8; color: #101b2d; font-weight: bold; padding: 8px 14px; border-radius: 7px; display: inline-block; }
+    .logout-btn { background: #b55378; color: #fff; border: none; border-radius: 7px; padding: 8px 14px; font-weight: bold; cursor: pointer; margin-right: 8px; }
+    .copy-txt { color: #f2b830; font-size: 12px; margin-top: 10px; line-height: 1.7; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
   </style>
 </head>
 <body>
   <div class="app-shell">
     <header class="portal-top-banner">
       <div class="top-bar-row">
-        <div class="live-clock" id="livePortalClock">2026-11-28 21:43:00</div>
-        <button type="button" class="menu-toggle-btn" onclick="toggleDrawer(true)">&#9776;</button>
+        <div class="live-clock" id="clockEl">2026-11-28 21:48:00</div>
+        <button type="button" class="menu-toggle-btn" onclick="showScreen('list')">&#9776;</button>
       </div>
-      <div class="portal-main-title" id="portalBannerTitle">قائمة الاختبارات</div>
+      <div class="portal-main-title" id="bannerTitle">قائمة الاختبارات</div>
     </header>
 
-    <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer(false)"></div>
-    <aside class="side-drawer" id="sideDrawer">
-      <div class="drawer-header">
-        <span class="drawer-title">فهرس</span>
-        <button type="button" class="drawer-close-btn" onclick="toggleDrawer(false)">&#10005;</button>
-      </div>
-      <div style="font-size:14px;color:#cbd8e8;"><strong>المستخدم:</strong> 250980</div>
-      <button type="button" class="drawer-nav-btn" onclick="goScreen('list')">قائمة الاختبارات</button>
-      <button type="button" class="drawer-nav-btn" onclick="goScreen('details')">تفاصيل الاختبار</button>
-      <button type="button" class="drawer-logout-btn" onclick="handleLogout()">الخروج</button>
-    </aside>
-
-    <main class="main-content" id="appContent"></main>
+    <main class="main-content" id="mainArea"></main>
 
     <footer class="portal-footer">
-      <div class="user-strip">
-        <div class="user-id-box">المستخدم: 250980</div>
-        <button type="button" class="logout-btn" onclick="handleLogout()">الخروج</button>
+      <div>
+        <span class="user-badge">المستخدم: 250980</span>
+        <button type="button" class="logout-btn" onclick="showScreen('list')">الخروج</button>
       </div>
-      <div class="lang-strip">
-        <button type="button" class="lang-btn active" id="langBtnAr" onclick="setLang('ar')">AR</button>
-        <button type="button" class="lang-btn" id="langBtnEn" onclick="setLang('en')">EN</button>
-      </div>
-      <div class="copyright-strip">
-        <div>ver. 16.5.0 - Copyright &copy; للحصول علي اسم المستخدم وكلمه المرور</div>
-        <div>IT - وحده تكنولوجيا المعلومات بالمعهد العالي للعلوم الاداريه بجناكليس البحيرة</div>
+      <div class="copy-txt">
+        ver. 16.5.0 - Copyright &copy; المعهد العالي للعلوم الاداريه بجناكليس البحيرة<br />
+        إدارة اللوجستيات وسلاسل الإمداد 26-27م
       </div>
     </footer>
   </div>
 
   <script>
-    const APP_BUILD_VERSION = "2026.11.28.5";
-
-    const EXAM_QUESTIONS = [
+    var APP_VERSION = "2026.11.28.6";
+    var QUESTIONS = [
       {
         q: "ما المفهوم الأدق لإدارة اللوجستيات ضمن منظومة الأعمال؟",
-        options: [
+        opts: [
           "تخطيط وتنفيذ ومراقبة التدفق الفعال والكفء للسلع والخدمات والمعلومات من نقطة المنشأ إلى نقطة الاستهلاك",
           "إدارة حسابات المبيعات والتحصيل النقدي داخل الفروع فقط",
-          "تعيين الموظفين وإعداد كشوف الرواتب الشهرية للمصنع",
-          "تصميم الحملات الإعلانية عبر منصات التواصل الاجتماعي"
+          "تعيين الموظفين وإعداد كشوف الرواتب الشهرية للمصنع"
         ],
-        correctIndex: 0
-      },
-      {
-        q: "أي من العناصر التالية يُعد من الأهداف الجوهرية للأنشطة اللوجستية؟",
-        options: [
-          "تأخير وصول الشحنات لزيادة تكلفة التخزين",
-          "توفير المنتج المناسب بالكمية المناسبة وفي الوقت والمكان والحالة والتكلفة المناسبة",
-          "تقليل جودة التغليف لتخفيض وزن الشحنة دون اعتبار للتلف",
-          "الاعتماد على وسيلة نقل واحدة مهما ارتفعت تكلفتها"
-        ],
-        correctIndex: 1
+        ans: 0
       },
       {
         q: "ما العلاقة الأساسية بين اللوجستيات وإدارة سلسلة الإمداد (SCM)؟",
-        options: [
-          "اللوجستيات أوسع وتشمل المشتريات والتصميم وتطوير المنتجات الجديدة",
+        opts: [
           "سلسلة الإمداد نشاط فرعي محدود داخل قسم النقل فقط",
-          "سلسلة الإمداد أوسع وتشمل التنسيق عبر مختلف حلقات القيمة والموردين والعملاء، واللوجستيات ركيزة أساسية فيها",
-          "لا توجد أي علاقة أو تداخل بين المفهومين"
+          "سلسلة الإمداد أوسع وتشمل التنسيق عبر حلقات التوريد والتوزيع والعملاء واللوجستيات ركيزة أساسية فيها",
+          "لا توجد أي علاقة بين اللوجستيات وسلسلة الإمداد"
         ],
-        correctIndex: 2
+        ans: 1
       },
       {
         q: "ماذا يُقصد بالتدفق العكسي (Reverse Logistics) في سلاسل الإمداد؟",
-        options: [
-          "شحن المواد الخام من المورد إلى خط الإنتاج الأول",
-          "إعادة المنتجات أو المرتجعات أو العبوات من العميل نحو المصنع أو المورد لإعادة الاستخدام أو التدوير أو التخلص الآمن",
-          "نقل المنتجات تامة الصنع إلى منافذ التجزئة",
-          "إرسال الفواتير الإلكترونية للعملاء بعد التسليم"
+        opts: [
+          "إعادة المنتجات أو المرتجعات أو العبوات من العميل نحو المصنع أو المورد لإعادة الاستخدام أو التدوير",
+          "شحن المواد الخام من المورد إلى خط الإنتاج الأول فقط",
+          "إرسال الفواتير الإلكترونية للعملاء قبل الشحن"
         ],
-        correctIndex: 1
+        ans: 0
       },
       {
         q: "ما الهدف الرئيسي من إدارة المخزون في المنشآت اللوجستية؟",
-        options: [
-          "تحقيق التوازن بين تكلفة الاحتفاظ بالمخزون وتكلفة نفاد المخزون وضمان استمرارية التشغيل",
+        opts: [
           "تكديس أكبر كمية ممكنة من المواد الراكدة في المخازن",
-          "إلغاء الرقابة على حركة الصرف والارتجاع",
-          "شراء كميات عشوائية دون دراسة لمعدل الطلب"
+          "تحقيق التوازن بين تكلفة الاحتفاظ بالمخزون وتكلفة نفاد المخزون وضمان استمرارية التشغيل",
+          "إلغاء الرقابة على حركة الصرف والارتجاع"
         ],
-        correctIndex: 0
+        ans: 1
       },
       {
         q: "في تحليل ABC للمخزون، ما الذي يميز أصناف الفئة (A) عادةً؟",
-        options: [
-          "تمثل النسبة الأكبر من عدد الأصناف وأقل قيمة نقدية",
-          "تمثل نسبة صغيرة نسبياً من عدد الأصناف لكنها تستحوذ على النسبة الأكبر من القيمة السنوية للمخزون",
+        opts: [
+          "نسبة صغيرة نسبياً من عدد الأصناف لكنها تستحوذ على النسبة الأكبر من القيمة السنوية للمخزون",
           "أصناف تالفة لا تُستخدم في الإنتاج",
-          "أصناف تُشترى مرة واحدة كل عشر سنوات"
+          "تمثل النسبة الأكبر من عدد الأصناف وأقل قيمة نقدية"
         ],
-        correctIndex: 1
+        ans: 0
       },
       {
         q: "أي من العبارات التالية تعبر بدقة عن نقطة إعادة الطلب (ROP)؟",
-        options: [
+        opts: [
           "الحد الأقصى لطاقة المستودع بالكامل",
-          "مستوى المخزون الذي يُطلق عنده أمر شراء جديد لتغطية الطلب خلال فترة التوريد (Lead Time)",
-          "إجمالي تكلفة التأمين البحري على الشحنة",
-          "عدد العمال في وردية التحميل الصباحية"
+          "مستوى المخزون الذي يُطلق عنده أمر شراء جديد لتغطية الطلب خلال فترة التوريد",
+          "إجمالي تكلفة التأمين البحري على الشحنة"
         ],
-        correctIndex: 1
+        ans: 1
       },
       {
         q: "لماذا تحتفظ المنشآت بمخزون الأمان (Safety Stock)؟",
-        options: [
+        opts: [
           "لمواجهة التقلبات غير المتوقعة في الطلب أو تأخر فترات التوريد",
-          "لزيادة مساحة الأرضيات المستأجرة دون سبب تشغيلي",
           "لتجنب جدولة أوامر الشراء",
           "لرفع نسبة التقادم والهالك في المخازن"
         ],
-        correctIndex: 0
+        ans: 0
       },
       {
         q: "ما الميزة الأبرز للنقل البري بالشاحنات مقارنة بالنقل البحري؟",
-        options: [
-          "القدرة العالية على الوصول المباشر من الباب إلى الباب (Door-to-Door) ومرونة المسارات الداخلية",
+        opts: [
+          "القدرة العالية على الوصول المباشر من الباب إلى الباب ومرونة المسارات الداخلية",
           "انخفاض التكلفة للكميات الضخمة جداً لمسافات عابرة للقارات",
-          "عدم تأثره بحالة الطرق أو الازدحام المروري",
           "استيعاب ملايين الأطنان في رحلة واحدة"
         ],
-        correctIndex: 0
+        ans: 0
       },
       {
         q: "متى يُفضَّل استخدام النقل الجوي غالباً في سلاسل الإمداد؟",
-        options: [
+        opts: [
           "نقل الخامات الثقيلة منخفضة القيمة لمسافات طويلة",
           "نقل السلع عالية القيمة أو سريعة التلف أو الشحنات العاجلة التي تتطلب سرعة فائقة",
-          "تخزين الفائض الموسمي لفترات طويلة",
-          "نقل مواد البناء والركام"
+          "تخزين الفائض الموسمي لفترات طويلة"
         ],
-        correctIndex: 1
-      },
-      {
-        q: "ما الدور الرئيسي للمستودعات ومراكز التوزيع في الشبكة اللوجستية؟",
-        options: [
-          "تجميع الشحنات وتجزئتها وتخزينها مؤقتاً وتسريع تلبية طلبات العملاء وتحسين خدمة ما بعد البيع",
-          "إصدار القوانين الجمركية للدولة",
-          "تحديد أسعار الفائدة في البنوك المركزية",
-          "إدارة شؤون الطلاب بالجامعات"
-        ],
-        correctIndex: 0
+        ans: 1
       },
       {
         q: "ماذا يُقصد بأسلوب العبور المباشر (Cross-Docking) في مراكز التوزيع؟",
-        options: [
-          "تخزين البضائع لعدة سنوات قبل شحنها",
+        opts: [
           "استقبال الشحنات الواردة وفرزها وإعادة توجيهها مباشرة إلى شحنات الصادرة دون تخزين طويل الأجل",
-          "إتلاف المرتجعات فور وصولها",
-          "إغلاق مركز التوزيع خلال أيام الأسبوع"
+          "تخزين البضائع لعدة سنوات قبل شحنها",
+          "إتلاف المرتجعات فور وصولها"
         ],
-        correctIndex: 1
-      },
-      {
-        q: "ما الوظائف الأساسية للتعبئة والتغليف اللوجستي؟",
-        options: [
-          "حماية المنتج من التلف، وتسهيل المناولة والتخزين، وتحديد الوحدات القياسية للنقل",
-          "زيادة وزن المنتج بشكل عشوائي لرفع سعره",
-          "إخفاء بيانات الصلاحية عن المستهلك",
-          "منع استخدام المنصات الخشبية (Pallets)"
-        ],
-        correctIndex: 0
-      },
-      {
-        q: "ما أهمية الحاويات القياسية (Containers) في التجارة والنقل الدولي؟",
-        options: [
-          "تسهيل النقل متعدد الوسائط وتقليل زمن المناولة وحماية البضائع وتقليل احتمالات السرقة والتلف",
-          "جعل كل شحنة تحتاج إلى رافعة خاصة مختلفة عن غيرها",
-          "زيادة احتمالية فتح الطرود يدوياً في كل محطة",
-          "قصر استخدامها على المنتجات السائلة فقط"
-        ],
-        correctIndex: 0
-      },
-      {
-        q: "ماذا يُقصد بظاهرة سوط الثور (Bullwhip Effect) في سلاسل الإمداد؟",
-        options: [
-          "تضخم وتذبذب تباين الطلبيات كلما اتجهنا صعوداً من تجار التجزئة نحو المصنعين والموردين",
-          "ثبات الطلب بشكل مطلق في جميع المراحل",
-          "انخفاض تكلفة النقل الجوي إلى الصفر",
-          "اختفاء الحاجة إلى التنبؤ بالطلب"
-        ],
-        correctIndex: 0
-      },
-      {
-        q: "أي من الإجراءات التالية يساعد في الحد من ظاهرة سوط الثور؟",
-        options: [
-          "مشاركة بيانات الطلب الحقيقية والشفافية المعلوماتية بين أطراف سلسلة الإمداد",
-          "إخفاء بيانات المخزون والمبيعات عن الموردين",
-          "المبالغة في إصدار طلبات وهمية متقطعة",
-          "إطالة فترات التوريد دون مبرر"
-        ],
-        correctIndex: 0
-      },
-      {
-        q: "ما المقصود بالشراء الاستراتيجي وإدارة الموردين؟",
-        options: [
-          "اختيار وتقييم وتطوير الموردين بناءً على الجودة والتكلفة والموثوقية والاستدامة وليس السعر الأدنى فقط",
-          "الشراء من مورد واحد دون تقييم الأداء أو بدائل الطوارئ",
-          "تجاهل العقود وشروط التسليم",
-          "الاعتماد على التخمين بدلاً من تحليل التكلفة الكلية"
-        ],
-        correctIndex: 0
-      },
-      {
-        q: "ما الميزة التنافسية لنموذج التوريد في الوقت المحدد (Just-In-Time - JIT)؟",
-        options: [
-          "وصول المواد والدفعات بالكمية المطلوبة وفي الوقت الدقيق للحاجة الفعلية لتقليل المخزون والهدر",
-          "تكديس مخزون احتياطي ضخم لسنوات",
-          "إلغاء التنسيق مع جداول الإنتاج",
-          "زيادة زمن الانتظار على خطوط التجميع"
-        ],
-        correctIndex: 0
-      },
-      {
-        q: "أي من التقنيات التالية تعزز تتبع الشحنات والشفافية عبر سلسلة الإمداد؟",
-        options: [
-          "أنظمة إدارة سلسلة الإمداد والباركود وRFID والتتبع الجغرافي (GPS)",
-          "السجلات الورقية غير المفهرسة والمعزولة",
-          "إيقاف إشعارات التسليم والاستلام",
-          "فصل حركة المعلومات عن حركة السلع تماماً"
-        ],
-        correctIndex: 0
-      },
-      {
-        q: "ما الهدف الأساسي من مؤشرات الأداء اللوجستي (KPIs) وسلاسل الإمداد المستدامة؟",
-        options: [
-          "قياس كفاءة التسليم في الموعد ودقة الطلبات وتقليل التكلفة والأثر البيئي وتعزيز المرونة 
+        ans: 0
+      }
+    ];
+
+    var appState = {
+      screen: "list",
+      qIdx: 0,
+      chosen: [],
+      confirmed: [],
+      secLeft: 600,
+      done: false,
+      score: 0,
+      note: ""
+    };
+
+    var clockTimer = null;
+    var examTimer = null;
+
+    function pad2(n) {
+      return n < 10 ? "0" + n : "" + n;
+    }
+
+    function nowText() {
+      var d = new Date();
+      return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+    }
+
+    function tickClock() {
+      var el = document.getElementById("clockEl");
+      if (el) el.textContent = nowText();
+    }
+
+    function fmtExamTime(s) {
+      var safe = s < 0 ? 0 : s;
+      return pad2(Math.floor(safe / 60)) + ":" + pad2(safe % 60);
+    }
+
+    function showScreen(sc) {
+      appState.screen = sc;
+      renderView();
+      window.scrollTo(0, 0);
+    }
+
+    function startTest() {
+      appState.screen = "exam";
+      appState.qIdx = 0;
+      appState.chosen = new Array(QUESTIONS.length).fill(null);
+      appState.confirmed = new Array(QUESTIONS.length).fill(false);
+      appState.secLeft = 600;
+      appState.done = false;
+      appState.score = 0;
+      appState.note = "";
+
+      if (examTimer) clearInterval(examTimer);
+      examTimer = setInterval(function () {
+        appState.secLeft--;
+        var t = document.getElementById("examTimerText");
+        if (t) t.textContent = fmtExamTime(appState.secLeft);
+        if (appState.secLeft <= 0) submitTest();
+      }, 1000);
+
+      renderView();
+      window.scrollTo(0, 0);
+    }
+
+    function pickOption(i) {
+      appState.chosen[appState.qIdx] = i;
+      appState.confirmed[appState.qIdx] = false;
+      appState.note = "";
+      renderView();
+    }
+
+    function confirmChoice() {
+      if (appState.chosen[appState.qIdx] === null) {
+        appState.note = "اختر إجابة أولاً.";
+      } else {
+        appState.confirmed[appState.qIdx] = true;
+        appState.note = "تم تأكيد الإجابة.";
+      }
+      renderView();
+    }
+
+    function moveQuestion(d) {
+      var n = appState.qIdx + d;
+      if (n >= 0 && n < QUESTIONS.length) {
+        appState.qIdx = n;
+        appState.note = appState.confirmed[n] ? "تم تأكيد الإجابة." : "";
+        renderView();
+        window.scrollTo(0, 0);
+      }
+    }
+
+    function submitTest() {
+      if (examTimer) clearInterval(examTimer);
+      var c = 0;
+      for (var i = 0; i < QUESTIONS.length; i++) {
+        if (appState.chosen[i] === QUESTIONS[i].ans) c++;
+      }
+      appState.score = c * 2;
+      appState.done = true;
+      appState.screen = "result";
+      renderView();
+      window.scrollTo(0, 0);
+    }
+
+    function renderView() {
+      var banner = document.getElementById("bannerTitle");
+      var area = document.getElementById("mainArea");
+      if (!area) return;
+
+      if (appState.screen === "exam") {
+        if (banner) banner.textContent = "اختبار مقرر إدارة اللوجستيات وسلاسل الإمداد 26-27م";
+        var q = QUESTIONS[appState.qIdx];
+        var sel = appState.chosen[appState.qIdx];
+        var optsHtml = "";
+        for (var i = 0; i < q.opts.length; i++) {
+          optsHtml += '<label class="opt-item ' + (sel === i ? "selected" : "") + '" onclick="pickOption(' + i + ')">' +
+            '<input type="radio" name="optRadio" ' + (sel === i ? "checked" : "") + ' />' +
+            '<span>' + q.opts[i] + '</span></label>';
+        }
+        area.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+          '<span style="font-size:13px;color:#93c5fd;font-weight:bold;">السؤال ' + (appState.qIdx + 1) + ' من ' + QUESTIONS.length + '</span>' +
+          '<span class="timer-box" id="examTimerText">' + fmtExamTime(appState.secLeft) + '</span></div>' +
+          '<div class="question-card"><div style="font-size:15px;font-weight:bold;">' + (appState.qIdx + 1) + '. ' + q.q + '</div>' +
+          optsHtml +
+          '<div style="margin-top:8px;font-size:12px;color:#4ade80;min-height:18px;">' + appState.note + '</div></div>' +
+          '<div class="nav-row">' +
+          '<button type="button" class="btn btn-prev" ' + (appState.qIdx === 0 ? "disabled" : "") + ' onclick="moveQuestion(-1)">السابق</button>' +
+          '<button type="button" class="btn btn-confirm" onclick="confirmChoice()">تأكيد الإجابة</button>' +
+          '<button type="button" class="btn btn-next" ' + (appState.qIdx === QUESTIONS.length - 1 ? "disabled" : "") + ' onclick="moveQuestion(1)">التالي</button></div>' +
+          '<div class="finish-row"><button type="button" class="btn btn-finish" onclick="submitTest()">منتهي</button></div>';
+        return;
+      }
+
+      if (appState.screen === "details") {
+        if (banner) banner.textContent = "تفاصيل الاختبار";
+        area.innerHTML =
+          '<div class="panel"><div style="font-size:17px;font-weight:bold;color:#4cc9f0;margin-bottom:10px;">اختبار مقرر إدارة اللوجستيات وسلاسل الإمداد 26-27م</div>' +
+          '<div>المستوى:</div><div class="row-box">الثاني (Mgt03)</div>' +
+          '<div>درجة الاختبار:</div><div class="row-box">20.000</div>' +
+          '<div>زمن الاختبار:</div><div class="row-box">10 دقائق</div>' +
+          '<div style="text-align:center;margin-top:12px;"><button type="button" class="btn btn-next" onclick="showScreen(\'list\')">اغلاق</button></div></div>';
+        return;
+      }
+
+      if (appState.screen === "result") {
+        if (banner) banner.textContent = "نتائج الاختبارات";
+        var pct = Math.round((appState.score / 20) * 100);
+        area.innerHTML =
+          '<div class="panel"><div style="font-size:17px;font-weight:bold;color:#4cc9f0;margin-bottom:10px;">نتائج الاختبارات</div>' +
+          '<div>المستخدم:</div><div class="row-box">250980 -</div>' +
+          '<div>الدرجات:</div><div class="row-box">(' + pct + '%) 20.000 / ' + appState.score.toFixed(3) + '</div>' +
+          '<div style="text-align:center;margin-top:12px;"><button type="button" class="btn btn-next" onclick="showScreen(\'list\')">&gt; فهرس</button></div></div>';
+        return;
+      }
+
+      if (banner) banner.textContent = "قائمة الاختبارات";
+      var pctList = Math.round((appState.score / 20) * 100);
+      var statusCell = appState.done
+        ? '<button type="button" class="btn btn-next" style="padding:6px 8px;font-size:12px;" onclick="showScreen(\'result\')">' + appState.score.toFixed(3) + ' / 20.000 (' + pctList + '%)</button>'
+        : '-';
+      var actionCell = appState.done
+        ? '<button type="button" class="btn btn-run" onclick="startTest()">إعادة</button>'
+        : '<button type="button" class="btn btn-run" onclick="startTest()">ينفذ</button>';
+
+      area.innerHTML =
+        '<div class="ver-line">إصدار المحاكي: ' + APP_VERSION + '</div>' +
+        '<table class="exams-table"><thead><tr><th>الاختبار</th><th>من</th><th>إلى</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody><tr>' +
+        '<td><div style="color:#4cc9f0;font-weight:bold;">اختبار مقرر إدارة اللوجستيات وسلاسل الإمداد 26-27م</div>' +
+        '<button type="button" class="btn btn-info" onclick="showScreen(\'details\')">تفاصيل الاختبار</button></td>' +
+        '<td style="direction:ltr;font-size:12px;">2026-11-28<br>18:00:00</td>' +
+        '<td style="direction:ltr;font-size:12px;">2026-11-28<br>23:59:00</td>' +
+        '<td>' + statusCell + '</td>' +
+        '<td>' + actionCell + '</td>' +
+        '</tr></tbody></table>';
+    }
+
+    tickClock();
+    clockTimer = setInterval(tickClock, 1000);
+    renderView();
+  </script>
+</body>
+  </html>
+  
