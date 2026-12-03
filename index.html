@@ -37,5 +37,470 @@
     body {
       background: var(--bg);
       color: var(--text);
-      line
-      
+      line-height: 1.6;
+      padding-bottom: 40px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+
+    .header-top {
+      max-width: 900px;
+      margin: 0 auto 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    button.btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.btn:hover {
+      border-color: var(--primary);
+    }
+
+    .search-box {
+      max-width: 900px;
+      margin: 0 auto 12px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+    }
+
+    .tabs {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab {
+      white-space: nowrap;
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    main {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .subject-header {
+      margin-bottom: 16px;
+    }
+
+    .subject-header h2 {
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+    }
+
+    .subject-header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+    }
+
+    .card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .card ul {
+      padding-inline-start: 20px;
+      font-size: 0.92rem;
+    }
+
+    .card li {
+      margin-bottom: 6px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 10px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <h1 id="siteTitle">بوابة المراجعة والملخصات</h1>
+      <div class="controls">
+        <button class="btn" id="langBtn" onclick="toggleLang()">EN</button>
+        <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+      </div>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="ابحث عن مصطلح، قانون، أو محاضرة..." oninput="render()" />
+    </div>
+    <div class="tabs" id="tabs"></div>
+  </header>
+
+  <main>
+    <div class="subject-header" id="subjectHeader"></div>
+    <div class="cards" id="cardsContainer"></div>
+  </main>
+
+  <footer id="footerText">ملخصات الفرقة الثانية - معهد العلوم الإدارية بجناكليس</footer>
+
+  <script>
+    let lang = "ar";
+    let currentSubject = "all";
+
+    const data = [
+      {
+        id: "logistics",
+        name: { ar: "اللوجستيات وسلاسل الإمداد", en: "Logistics & Supply Chain" },
+        desc: {
+          ar: "ملخصات المحاضرات، تدفقات سلسلة الإمداد، الشراء، المخزون، والتفاوض.",
+          en: "Lecture summaries, supply chain flows, purchasing, inventory, and negotiation."
+        },
+        topics: [
+          {
+            badge: { ar: "الأساسيات", en: "Basics" },
+            title: { ar: "مفهوم اللوجستيات وتدفقات سلسلة الإمداد", en: "Logistics & Supply Chain Flows" },
+            points: {
+              ar: [
+                "اللوجستيات: تخطيط وتنفيذ ومراقبة تدفق وتخزين السلع والخدمات والمعلومات من نقطة المنشأ إلى نقطة الاستهلاك.",
+                "التدفقات الثلاثة: تدفق مادي (المنتجات)، تدفق المعلومات (الطلبات والبيانات)، والتدفق المالي (المدفوعات).",
+                "لوجستيات الخدمات: تركز على إدارة الطاقات الاستيعابية وتقليل وقت انتظار العملاء."
+              ],
+              en: [
+                "Logistics: Planning, implementing, and controlling the flow and storage of goods, services, and information.",
+                "Three Flows: Physical flow (products), Information flow (orders/data), and Financial flow (payments).",
+                "Service Logistics: Focuses on capacity management and minimizing customer waiting time."
+              ]
+            }
+          },
+          {
+            badge: { ar: "الشراء والمخزون", en: "Purchasing & Inventory" },
+            title: { ar: "معايير المواصفات واختيار الموردين والتفاوض", en: "Specifications, Supplier Selection & Negotiation" },
+            points: {
+              ar: [
+                "الجودة المناسبة: تُحدد بناءً على ملاءمة الصنف للغرض المطلوب وليس بالضرورة الأعلى سعراً.",
+                "تقييم الموردين: يعتمد على الجودة، السعر، الالتزام بمواعيد التوريد، والمركز المالي.",
+                "التفاوض الفعال: يمر بمرحلة الإعداد وجمع المعلومات، ثم التفاوض الفعلي، ثم المتابعة وتنفيذ الاتفاق."
+              ],
+              en: [
+                "Right Quality: Defined by suitability for the intended purpose rather than the highest price.",
+                "Supplier Evaluation: Based on quality, price, delivery reliability, and financial stability.",
+                "Effective Negotiation: Consists of preparation, actual negotiation, and post-negotiation follow-up."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: "analytics",
+        name: { ar: "تحليلات الأعمال", en: "Business Analytics" },
+        desc: {
+          ar: "مستويات التحليل، جودة البيانات، تحليل الفجوة، والتفكير النظمي.",
+          en: "Analytics levels, data quality, gap analysis, and systems thinking."
+        },
+        topics: [
+          {
+            badge: { ar: "مستويات التحليل", en: "Analytics Levels" },
+            title: { ar: "الأنواع الأربعة لتحليلات الأعمال", en: "The 4 Types of Business Analytics" },
+            points: {
+              ar: [
+                "التحليل الوصفي (Descriptive): يجيب على سؤال (ماذا حدث؟) باستخدام البيانات التاريخية.",
+                "التحليل التشخيصي (Diagnostic): يجيب على سؤال (لماذا حدث؟) عبر تحليل الأسباب.",
+                "التحليل التنبؤي (Predictive): يتوقع (ماذا سيحدث مستقبلاً؟) بناءً على الأنماط.",
+                "التحليل التوجيهي/الإرشادي (Prescriptive): يحدد (ما الإجراء الأفضل الذي يجب اتخاذه؟)."
+              ],
+              en: [
+                "Descriptive Analytics: Answers 'What happened?' using historical data.",
+                "Diagnostic Analytics: Answers 'Why did it happen?' by examining root causes.",
+                "Predictive Analytics: Forecasts 'What will happen?' based on patterns.",
+                "Prescriptive Analytics: Recommends 'What should we do?' to achieve optimal outcomes."
+              ]
+            }
+          },
+          {
+            badge: { ar: "تحليل الأعمال", en: "Analysis Tools" },
+            title: { ar: "تحليل الفجوة وجودة البيانات", en: "Gap Analysis & Data Quality" },
+            points: {
+              ar: [
+                "تحليل الفجوة (Gap Analysis): مقارنة الوضع الحالي بالوضع المستهدف لتحديد أوجه القصور.",
+                "أبعاد جودة البيانات: الدقة (Accuracy)، الاكتمال (Completeness)، الحداثة، والاتساق.",
+                "التفكير النظمي: النظر للمؤسسة ككل مترابط يؤثر كل جزء فيه على البقية."
+              ],
+              en: [
+                "Gap Analysis: Comparing current performance with desired performance to identify deficiencies.",
+                "Data Quality Dimensions: Accuracy, completeness, timeliness, and consistency.",
+                "Systems Thinking: Viewing the organization as an interconnected whole."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: "cost",
+        name: { ar: "محاسبة التكاليف", en: "Cost Accounting" },
+        desc: {
+          ar: "تصنيف التكاليف، فصل التكاليف المختلطة، وتقييم المخزون (FIFO والمتوسط).",
+          en: "Cost classification, mixed cost separation, and inventory valuation."
+        },
+        topics: [
+          {
+            badge: { ar: "سلوك التكلفة", en: "Cost Behavior" },
+            title: { ar: "التكاليف الثابتة والمتغيرة والمختلطة", en: "Fixed, Variable & Mixed Costs" },
+            points: {
+              ar: [
+                "التكلفة المتغيرة: تتغير في مجموعها طردياً مع حجم النشاط، وتظل ثابتة للوحدة الواحدة.",
+                "التكلفة الثابتة: تظل ثابتة في مجموعها ضمن المدى الملائم، وتقل للوحدة بزيادة الإنتاج.",
+                "طريقة الحد الأعلى والأدنى: ب = (تكلفة أعلى نشاط - تكلفة أدنى نشاط) ÷ (أعلى نشاط - أدنى نشاط)."
+              ],
+              en: [
+                "Variable Cost: Total changes proportionally with activity level; per-unit cost remains constant.",
+                "Fixed Cost: Total remains constant within the relevant range; per-unit decreases as volume rises.",
+                "High-Low Method: b = (Highest Cost - Lowest Cost) ÷ (Highest Activity - Lowest Activity)."
+              ]
+            }
+          },
+          {
+            badge: { ar: "المخزون", en: "Inventory" },
+            title: { ar: "التكلفة الأولية والتحويلية وتقييم المخزون", en: "Prime/Conversion Costs & Valuation" },
+            points: {
+              ar: [
+                "التكلفة الأولية (Prime Cost) = مواد مباشرة + أجور مباشرة.",
+                "تكلفة التحويل (Conversion Cost) = أجور مباشرة + تكاليف صناعية غير مباشرة.",
+                "طريقة FIFO (الوارد أولاً يصرف أولاً): تُسعر المنصرف بأقدم الأسعار وتُقيم مخزون آخر المدة بأحدث الأسعار."
+              ],
+              en: [
+                "Prime Cost = Direct Materials + Direct Labor.",
+                "Conversion Cost = Direct Labor + Manufacturing Overhead.",
+                "FIFO Method: Issues oldest inventory first; ending inventory reflects most recent prices."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: "econ",
+        name: { ar: "الاقتصاد الجزئي", en: "Microeconomics" },
+        desc: {
+          ar: "الطلب والعرض، المرونات، ونظرية المنفعة وتوازن المستهلك.",
+          en: "Demand & supply, elasticities, and utility theory."
+        },
+        topics: [
+          {
+            badge: { ar: "السوق", en: "Market" },
+            title: { ar: "قانون الطلب والعرض والمرونة", en: "Demand, Supply & Elasticity" },
+            points: {
+              ar: [
+                "قانون الطلب: علاقة عكسية بين السعر والكمية المطلوبة مع ثبات العوامل الأخرى.",
+                "قانون العرض: علاقة طردية بين السعر والكمية المعروضة مع ثبات العوامل الأخرى.",
+                "الطلب المرن: عندما يكون معامل مرونة الطلب السعرية أكبر من الواحد الصحيح."
+              ],
+              en: [
+                "Law of Demand: Inverse relationship between price and quantity demanded, ceteris paribus.",
+                "Law of Supply: Direct relationship between price and quantity supplied, ceteris paribus.",
+                "Elastic Demand: Price elasticity of demand coefficient is greater than 1."
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: "marketing",
+        name: { ar: "مبادئ التسويق", en: "Principles of Marketing" },
+        desc: {
+          ar: "المزيج التسويقي (4Ps)، تجزئة السوق، وسلوك المستهلك.",
+          en: "Marketing mix (4Ps), market segmentation, and consumer behavior."
+        },
+        topics: [
+          {
+            badge: { ar: "المزيج التسويقي", en: "Marketing Mix" },
+            title: { ar: "عناصر المزيج التسويقي وتجزئة السوق", en: "The 4Ps & Market Segmentation" },
+            points: {
+              ar: [
+                "المزيج التسويقي (4Ps): المنتج (Product)، السعر (Price)، المكان/التوزيع (Place)، والترويج (Promotion).",
+                "تجزئة السوق (Segmentation): تقسيم السوق الكلي إلى قطاعات متجانسة من المستهلكين.",
+                "التموضع (Positioning): رسم صورة ذهنية مميزة للمنتج في عقل المستهلك مقارنة بالمنافسين."
+              ],
+              en: [
+                "Marketing Mix (4Ps): Product, Price, Place, and Promotion.",
+                "Market Segmentation: Dividing a broad market into distinct, homogeneous subsets of consumers.",
+                "Positioning: Creating a distinct image of the product in the consumer's mind relative to competitors."
+              ]
+            }
+          }
+        ]
+      }
+    ];
+
+    function toggleLang() {
+      lang = lang === "ar" ? "en" : "ar";
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("langBtn").textContent = lang === "ar" ? "EN" : "عربي";
+      document.getElementById("siteTitle").textContent =
+        lang === "ar" ? "بوابة المراجعة والملخصات" : "Study & Summaries Portal";
+      document.getElementById("searchInput").placeholder =
+        lang === "ar" ? "ابحث عن مصطلح، قانون، أو محاضرة..." : "Search term, formula, or lecture...";
+      document.getElementById("footerText").textContent =
+        lang === "ar"
+          ? "ملخصات الفرقة الثانية - معهد العلوم الإدارية بجناكليس"
+          : "Year 2 Summaries - Gianaclis Institute of Administrative Sciences";
+      render();
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle("dark");
+      document.getElementById("themeBtn").textContent =
+        document.body.classList.contains("dark") ? "☀️" : "🌙";
+    }
+
+    function selectSubject(id) {
+      currentSubject = id;
+      render();
+    }
+
+    function render() {
+      const tabsEl = document.getElementById("tabs");
+      const allLabel = lang === "ar" ? "الكل" : "All";
+      let tabsHTML = `<button class="tab ${currentSubject === "all" ? "active" : ""}" onclick="selectSubject('all')">${allLabel}</button>`;
+      data.forEach((sub) => {
+        tabsHTML += `<button class="tab ${currentSubject === sub.id ? "active" : ""}" onclick="selectSubject('${sub.id}')">${sub.name[lang]}</button>`;
+      });
+      tabsEl.innerHTML = tabsHTML;
+
+      const headerEl = document.getElementById("subjectHeader");
+      if (currentSubject === "all") {
+        headerEl.innerHTML = `
+          <h2>${lang === "ar" ? "جميع المواد الدراسية" : "All Subjects"}</h2>
+          <p>${lang === "ar" ? "اختر مادة من الأعلى أو استخدم البحث للوصول السريع لأي ملخص." : "Select a subject above or use search to quickly find any summary."}</p>
+        `;
+      } else {
+        const sub = data.find((s) => s.id === currentSubject);
+        headerEl.innerHTML = `<h2>${sub.name[lang]}</h2><p>${sub.desc[lang]}</p>`;
+      }
+
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const cardsEl = document.getElementById("cardsContainer");
+      let cardsHTML = "";
+
+      data.forEach((sub) => {
+        if (currentSubject !== "all" && sub.id !== currentSubject) return;
+        sub.topics.forEach((topic) => {
+          const textBlob = (
+            sub.name.ar + " " + sub.name.en + " " +
+            topic.title.ar + " " + topic.title.en + " " +
+            topic.points.ar.join(" ") + " " + topic.points.en.join(" ")
+          ).toLowerCase();
+
+          if (query && !textBlob.includes(query)) return;
+
+          const pointsList = topic.points[lang].map((p) => `<li>${p}</li>`).join("");
+          cardsHTML += `
+            <article class="card">
+              <span class="card-badge">${sub.name[lang]} • ${topic.badge[lang]}</span>
+              <h3>${topic.title[lang]}</h3>
+              <ul>${pointsList}</ul>
+            </article>
+          `;
+        });
+      });
+
+      cardsEl.innerHTML =
+        cardsHTML ||
+        `<div class="empty">${lang === "ar" ? "لا توجد نتائج مطابقة لبحثك." : "No matching summaries found."}</div>`;
+    }
+
+    render();
+  </script>
+</body>
+  </html>
+  
